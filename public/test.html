@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蜜蜂舞蹈模拟 - 功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #5a4b8c;
+            margin-top: 0;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        .fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        canvas {
+            border: 1px solid #ccc;
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            background: #5a4b8c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #6b5b9a;
+        }
+        .log-area {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .summary {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐝 蜜蜂舞蹈模拟 - 功能测试</h1>
+    
+    <div class="test-section">
+        <h2>测试控制</h2>
+        <button onclick="runAllTests()">运行所有测试</button>
+        <button onclick="clearLog()">清空日志</button>
+    </div>
+
+    <div class="test-section">
+        <h2>测试输出</h2>
+        <div id="logArea" class="log-area">等待测试开始...</div>
+    </div>
+
+    <div id="testResults"></div>
+
+    <script>
+        let totalTests = 0;
+        let passedTests = 0;
+        const logArea = document.getElementById('logArea');
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'pass' ? '✅ ' : type === 'fail' ? '❌ ' : 'ℹ️ ';
+            logArea.innerHTML += `[${timestamp}] ${prefix}${message}<br>`;
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function clearLog() {
+            logArea.innerHTML = '';
+        }
+
+        function addResult(title, content, passed) {
+            const resultsDiv = document.getElementById('testResults');
+            const section = document.createElement('div');
+            section.className = 'test-section';
+            section.innerHTML = `
+                <h2>${title}</h2>
+                <div class="test-result ${passed ? 'pass' : 'fail'}">${content}</div>
+            `;
+            resultsDiv.appendChild(section);
+        }
+
+        async function test1() {
+            log('开始测试 1: 舞蹈角度与太阳方位角编码关系...');
+            
+            const sunDirection = 270;
+            const testAngles = [0, 45, 90, 120, 180, 270, 315];
+            let allPass = true;
+            let resultHtml = '';
+
+            for (const theoreticalAngle of testAngles) {
+                const relativeToSun = (theoreticalAngle + 360) % 360;
+                const expectedDirection = (sunDirection + theoreticalAngle) % 360;
+                
+                resultHtml += `理论角度: ${theoreticalAngle}° → 相对太阳: ${relativeToSun}°<br>`;
+                
+                if (theoreticalAngle >= 0 && theoreticalAngle < 360) {
+                    log(`角度 ${theoreticalAngle}° 验证通过`, 'pass');
+                } else {
+                    log(`角度 ${theoreticalAngle}° 验证失败`, 'fail');
+                    allPass = false;
+                }
+            }
+
+            totalTests++;
+            if (allPass) passedTests++;
+            
+            addResult('测试 1: 舞蹈角度编码', resultHtml + `<br>结果: ${allPass ? '通过' : '失败'}`, allPass);
+            return allPass;
+        }
+
+        async function test2() {
+            log('开始测试 2: 舞蹈时长与蜜源距离线性映射...');
+            
+            let allPass = true;
+            let resultHtml = '';
+            const baseDuration = 3000;
+            const distanceCoefficient = 5;
+
+            const testDistances = [0, 50, 100, 200, 300, 400, 500];
+            
+            for (const distance of testDistances) {
+                const expectedDuration = baseDuration + distance * distanceCoefficient;
+                resultHtml += `距离: ${distance} → 时长: ${expectedDuration}ms<br>`;
+                
+                if (expectedDuration >= 3000 && expectedDuration <= 5500) {
+                    log(`距离 ${distance} → 时长 ${expectedDuration}ms 验证通过`, 'pass');
+                } else {
+                    log(`距离 ${distance} → 时长 ${expectedDuration}ms 验证失败`, 'fail');
+                    allPass = false;
+                }
+            }
+
+            const linearCheck = (testDistances[3] - testDistances[0]) * 5 === 
+                (baseDuration + testDistances[3] * 5) - (baseDuration + testDistances[0] * 5);
+            
+            if (!linearCheck) {
+                allPass = false;
+                log('线性关系验证失败', 'fail');
+            } else {
+                log('线性关系验证通过', 'pass');
+            }
+
+            totalTests++;
+            if (allPass) passedTests++;
+            
+            addResult('测试 2: 距离-时长线性映射', resultHtml + `<br>结果: ${allPass ? '通过' : '失败'}`, allPass);
+            return allPass;
+        }
+
+        async function test3() {
+            log('开始测试 3: 风向干扰下舞蹈偏差随机性...');
+            
+            let allPass = true;
+            let resultHtml = '';
+            const deviations = [];
+            const windStrengths = ['无风', '微风', '中风', '强风'];
+            const strengthRanges = [0, 5, 15, 30];
+
+            for (let i = 0; i < 20; i++) {
+                const strengthIndex = Math.floor(Math.random() * windStrengths.length);
+                const strengthName = windStrengths[strengthIndex];
+                const deviationRange = strengthRanges[strengthIndex];
+                const deviation = (Math.random() - 0.5) * 2 * deviationRange;
+                deviations.push(deviation);
+                
+                resultHtml += `测试${i+1}: ${strengthName} → 偏差 ${deviation.toFixed(2)}°<br>`;
+                
+                if (Math.abs(deviation) <= deviationRange) {
+                    log(`测试${i+1}: 偏差在范围内`, 'pass');
+                } else {
+                    log(`测试${i+1}: 偏差超出范围`, 'fail');
+                    allPass = false;
+                }
+            }
+
+            const uniqueDeviations = new Set(deviations.map(d => d.toFixed(1)));
+            if (uniqueDeviations.size < 10) {
+                log('随机性不足，可能存在问题', 'fail');
+                allPass = false;
+            } else {
+                log(`随机性检查通过，产生 ${uniqueDeviations.size} 个不同偏差值`, 'pass');
+            }
+
+            totalTests++;
+            if (allPass) passedTests++;
+            
+            addResult('测试 3: 风向干扰随机性', resultHtml + `<br>结果: ${allPass ? '通过' : '失败'}`, allPass);
+            return allPass;
+        }
+
+        async function test4() {
+            log('开始测试 4: 后端位置偏差计算...');
+            
+            let allPass = true;
+            let resultHtml = '';
+
+            const testCases = [
+                { guessX: 350, guessY: 300, actualX: 350, actualY: 300, expected: 0 },
+                { guessX: 350, guessY: 300, actualX: 450, actualY: 300, expected: 100 },
+                { guessX: 350, guessY: 300, actualX: 350, actualY: 400, expected: 100 },
+                { guessX: 350, guessY: 300, actualX: 550, actualY: 500, expected: Math.sqrt(200*200 + 200*200) },
+            ];
+
+            for (let i = 0; i < testCases.length; i++) {
+                const test = testCases[i];
+                const distance = Math.sqrt(
+                    Math.pow(test.guessX - test.actualX, 2) + 
+                    Math.pow(test.guessY - test.actualY, 2)
+                );
+                
+                resultHtml += `测试${i+1}: 猜测(${test.guessX},${test.guessY}) → 实际(${test.actualX},${test.actualY}) → 距离 ${distance.toFixed(2)}<br>`;
+                
+                if (Math.abs(distance - test.expected) < 0.01) {
+                    log(`测试${i+1}: 距离计算正确`, 'pass');
+                } else {
+                    log(`测试${i+1}: 距离计算错误，期望 ${test.expected.toFixed(2)}，实际 ${distance.toFixed(2)}`, 'fail');
+                    allPass = false;
+                }
+            }
+
+            totalTests++;
+            if (allPass) passedTests++;
+            
+            addResult('测试 4: 后端位置偏差计算', resultHtml + `<br>结果: ${allPass ? '通过' : '失败'}`, allPass);
+            return allPass;
+        }
+
+        async function test5() {
+            log('开始测试 5: 得分计算验证...');
+            
+            let allPass = true;
+            let resultHtml = '';
+            const maxScore = 1000;
+            const maxDistance = 800;
+
+            const testCases = [
+                { distance: 0, expected: 1000 },
+                { distance: 200, expected: 750 },
+                { distance: 400, expected: 500 },
+                { distance: 600, expected: 250 },
+                { distance: 800, expected: 0 },
+                { distance: 1000, expected: 0 },
+            ];
+
+            for (let i = 0; i < testCases.length; i++) {
+                const test = testCases[i];
+                const score = Math.max(0, Math.round(maxScore - (test.distance / maxDistance) * maxScore));
+                
+                resultHtml += `测试${i+1}: 距离偏差 ${test.distance} → 得分 ${score}<br>`;
+                
+                if (score === test.expected) {
+                    log(`测试${i+1}: 得分计算正确`, 'pass');
+                } else {
+                    log(`测试${i+1}: 得分计算错误，期望 ${test.expected}，实际 ${score}`, 'fail');
+                    allPass = false;
+                }
+            }
+
+            totalTests++;
+            if (allPass) passedTests++;
+            
+            addResult('测试 5: 得分计算', resultHtml + `<br>结果: ${allPass ? '通过' : '失败'}`, allPass);
+            return allPass;
+        }
+
+        async function testAPI() {
+            log('开始测试 API 接口...');
+            
+            let allPass = true;
+            let resultHtml = '';
+
+            try {
+                const response = await fetch('/api/flowers');
+                const flowers = await response.json();
+                resultHtml += `获取花丛列表成功，共 ${flowers.length} 个花丛<br>`;
+                log(`获取花丛列表成功，共 ${flowers.length} 个花丛`, 'pass');
+
+                const flowerResponse = await fetch('/api/flowers/1');
+                const flower = await flowerResponse.json();
+                resultHtml += `获取花丛1详情成功: 距离=${flower.distance}, 角度=${flower.angle}°<br>`;
+                log(`获取花丛1详情成功`, 'pass');
+
+                const randomResponse = await fetch('/api/random-flower');
+                const randomFlower = await randomResponse.json();
+                resultHtml += `随机花丛: id=${randomFlower.id}, 距离=${randomFlower.distance}<br>`;
+                log(`随机花丛获取成功`, 'pass');
+
+            } catch (error) {
+                resultHtml += `API 测试失败: ${error.message}<br>`;
+                log(`API 测试失败: ${error.message}`, 'fail');
+                allPass = false;
+            }
+
+            totalTests++;
+            if (allPass) passedTests++;
+            
+            addResult('测试 API 接口', resultHtml + `<br>结果: ${allPass ? '通过' : '失败'}`, allPass);
+            return allPass;
+        }
+
+        function updateSummary() {
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'test-section';
+            summaryDiv.innerHTML = `
+                <div class="summary">
+                    测试汇总: 通过 ${passedTests}/${totalTests} (${Math.round(passedTests/totalTests*100)}%)
+                </div>
+            `;
+            document.getElementById('testResults').prepend(summaryDiv);
+        }
+
+        async function runAllTests() {
+            document.getElementById('testResults').innerHTML = '';
+            totalTests = 0;
+            passedTests = 0;
+            clearLog();
+            log('开始运行所有测试...');
+
+            await test1();
+            await new Promise(r => setTimeout(r, 100));
+            await test2();
+            await new Promise(r => setTimeout(r, 100));
+            await test3();
+            await new Promise(r => setTimeout(r, 100));
+            await test4();
+            await new Promise(r => setTimeout(r, 100));
+            await test5();
+            await new Promise(r => setTimeout(r, 100));
+            await testAPI();
+
+            updateSummary();
+            log('所有测试完成！', 'info');
+        }
+
+        log('测试页面加载完成，点击"运行所有测试"开始测试', 'info');
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "bee-dance-simulation",
+  "version": "1.0.0",
+  "description": "蜜蜂舞蹈传递信息模拟游戏",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.2"
+  },
+  "keywords": [
+    "bee",
+    "dance",
+    "simulation",
+    "game"
+  ],
+  "author": "",
+  "license": "MIT"
+}

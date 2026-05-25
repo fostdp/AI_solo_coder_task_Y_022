@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蜜蜂舞蹈传递信息模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐝 蜜蜂舞蹈传递信息模拟</h1>
+            <div class="player-info">
+                <input type="text" id="playerName" placeholder="输入你的名字" value="玩家">
+                <span id="totalScore">总分: 0</span>
+            </div>
+        </header>
+
+        <div class="game-area">
+            <div class="dance-panel">
+                <h2>工蜂舞蹈展示区</h2>
+                <div class="dialect-selector">
+                    <label for="beeDialect">蜂种选择:</label>
+                    <select id="beeDialect" class="dialect-dropdown">
+                        <option value="APIS_MELLIFERA">西方蜜蜂</option>
+                        <option value="APIS_CERANA">中华蜜蜂</option>
+                        <option value="APIS_DORSATA">大蜜蜂</option>
+                        <option value="APIS_FLOREA">小蜜蜂</option>
+                    </select>
+                </div>
+                <canvas id="danceCanvas" width="400" height="400"></canvas>
+                <div class="dance-info">
+                    <p id="danceType">舞蹈类型: 等待中...</p>
+                    <p id="danceInterpretation"></p>
+                    <p id="danceHint">💡 观察舞蹈的角度和时长来推断蜜源位置</p>
+                </div>
+                <div class="controls">
+                    <button id="newGameBtn" class="btn-primary">新一轮观察</button>
+                    <button id="playDanceBtn" class="btn-secondary">播放舞蹈</button>
+                </div>
+            </div>
+
+            <div class="map-panel">
+                <h2>蜂巢地图</h2>
+                <canvas id="mapCanvas" width="700" height="600"></canvas>
+                <div class="map-info">
+                    <p>📍 点击地图标记你推测的蜜源位置</p>
+                    <p id="guessStatus">当前状态: 等待标记...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-panel" id="resultPanel" style="display: none;">
+            <h2>本轮结果</h2>
+            <div class="result-content">
+                <div class="result-item">
+                    <span>真实位置:</span>
+                    <span id="actualPos">--</span>
+                </div>
+                <div class="result-item">
+                    <span>你的猜测:</span>
+                    <span id="guessedPos">--</span>
+                </div>
+                <div class="result-item">
+                    <span>距离误差:</span>
+                    <span id="distanceError">--</span>
+                </div>
+                <div class="result-item highlight">
+                    <span>本轮得分:</span>
+                    <span id="roundScore">--</span>
+                </div>
+            </div>
+            
+            <div class="analysis-panel">
+                <h3>📊 偏差详细分析</h3>
+                
+                <div class="grades-section">
+                    <div class="grade-card">
+                        <div class="grade-label">方向</div>
+                        <div class="grade-value" id="angleGrade">--</div>
+                    </div>
+                    <div class="grade-card">
+                        <div class="grade-label">距离</div>
+                        <div class="grade-value" id="distanceGrade">--</div>
+                    </div>
+                    <div class="grade-card highlight">
+                        <div class="grade-label">综合</div>
+                        <div class="grade-value" id="overallGrade">--</div>
+                    </div>
+                </div>
+
+                <div class="vector-analysis-section">
+                    <h4>🔬 向量分析</h4>
+                    <div class="vector-table">
+                        <div class="vector-header">
+                            <span></span>
+                            <span>X</span>
+                            <span>Y</span>
+                            <span>模长</span>
+                            <span>角度</span>
+                            <span>方向</span>
+                        </div>
+                        <div class="vector-row true">
+                            <span class="vector-label">真实</span>
+                            <span id="trueVecX">--</span>
+                            <span id="trueVecY">--</span>
+                            <span id="trueVecMag">--</span>
+                            <span id="trueVecAngle">--</span>
+                            <span id="trueVecDir">--</span>
+                        </div>
+                        <div class="vector-row guessed">
+                            <span class="vector-label">猜测</span>
+                            <span id="guessVecX">--</span>
+                            <span id="guessVecY">--</span>
+                            <span id="guessVecMag">--</span>
+                            <span id="guessVecAngle">--</span>
+                            <span id="guessVecDir">--</span>
+                        </div>
+                        <div class="vector-row error">
+                            <span class="vector-label">误差</span>
+                            <span id="errVecX">--</span>
+                            <span id="errVecY">--</span>
+                            <span id="errVecMag">--</span>
+                            <span id="errVecAngleErr">--</span>
+                            <span id="errVecDistErr">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hints-section">
+                    <h4>💡 学习建议</h4>
+                    <div id="suggestionsList"></div>
+                </div>
+            </div>
+            
+            <button id="nextRoundBtn" class="btn-primary">下一轮</button>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h3>📚 蜜蜂舞蹈知识</h3>
+                <ul>
+                    <li><strong>圆舞:</strong> 表示蜜源距离蜂巢较近（小于50米）</li>
+                    <li><strong>八字舞:</strong> 表示蜜源距离较远，中间直线的角度表示方向</li>
+                    <li><strong>舞蹈时长:</strong> 舞蹈时间越长，蜜源距离越远</li>
+                    <li><strong>向上为太阳:</strong> 舞蹈中轴线向上表示蜜源在太阳方向</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>🏆 排行榜</h3>
+                <div id="leaderboard">
+                    <p class="loading">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="beeDanceModule.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "distance": 200,
+    "angle": 45,
+    "quality": "high",
+    "color": "#FFD700",
+    "x": 491,
+    "y": 159
+  },
+  {
+    "id": 2,
+    "distance": 250,
+    "angle": 120,
+    "quality": "medium",
+    "color": "#FF69B4",
+    "x": 567,
+    "y": 425
+  },
+  {
+    "id": 3,
+    "distance": 220,
+    "angle": 200,
+    "quality": "low",
+    "color": "#9370DB",
+    "x": 275,
+    "y": 507
+  },
+  {
+    "id": 4,
+    "distance": 450,
+    "angle": 270,
+    "quality": "high",
+    "color": "#FF6347",
+    "x": -100,
+    "y": 300
+  },
+  {
+    "id": 5,
+    "distance": 180,
+    "angle": 30,
+    "quality": "medium",
+    "color": "#32CD32",
+    "x": 440,
+    "y": 144
+  }
+]
